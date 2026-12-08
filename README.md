@@ -28,16 +28,17 @@ Wystarczy otworzyć plik `index.html` w przeglądarce (Chrome, Edge lub Firefox)
 | `events.js` | ~28 KB | Ogłoszenia z bazy (osobne dla głośników wewn./zewn./oba), zapowiedzi przystanków, komunikaty dyspozytora (CC), rozmowy RTT/PRTT, wezwanie alarmowe CA i animowane sceny zdarzeń (drzewo, wypadek, służby) jako zadania w trakcie kursu (opis w 4.6). |
 | `render.js` | ~92 KB | Rysowanie na canvasie: niebo, budynki, zabytki, ulica, tory, pojazdy 3D, ludzie, pogoda, czcionka pikselowa. |
 | `topdown.js` | ~35 KB | Sceny z lotu ptaka: skręt na skrzyżowaniu (mapa się obraca), start na pętli, wjazd przez bramę zajezdni do hali. Ścieżki, mapy offscreen, sprite'y z góry, kamera. |
+| `cab.js` | ~36 KB | Widok z kabiny (L / 🎥): perspektywa przez przednią szybę, lusterka boczne, pulpit z klikalnymi przyciskami, prędkościomierz, nastawnik i kontrolki (opis w 4.7). |
 | `demo.js` | ~14 KB | Pokaz jazdy: autopilot przechodzący misję treningową i nakładka z podpowiedziami klawiszy. |
 | `ui.js` | ~47 KB | Panel IBIS, dźwięk, LED, wskazówki, powiększony sygnalizator, minimapa, klawiatura, pętla klatek. |
 
 ### Kolejność ładowania skryptów
 
 ```
-lines.js → core.js → events.js → render.js → topdown.js → demo.js → ui.js
+lines.js → core.js → events.js → render.js → topdown.js → cab.js → demo.js → ui.js
 ```
 
-Wszystkie pliki współdzielą globalny zakres. `ui.js` musi być ostatni, bo uruchamia pętlę `requestAnimationFrame`. `topdown.js` korzysta z `shade`/`tint` z `render.js` (nie deklaruj ich ponownie).
+Wszystkie pliki współdzielą globalny zakres. `ui.js` musi być ostatni, bo uruchamia pętlę `requestAnimationFrame`. `topdown.js` korzysta z `shade`/`tint` z `render.js` (nie deklaruj ich ponownie). `cab.js` korzysta z pomocników `render.js` (`R`, `E`, `ptext`, `drawSky`, `mix`/`shade`/`tint`) i jest wywoływany z `draw()`.
 
 Znaczniki `<script>` mają parametr wersji (`core.js?v=5`). Po zmianie plików podbij numer – podgląd przeglądarki potrafi trzymać stare skrypty w pamięci podręcznej.
 
@@ -47,6 +48,8 @@ flowchart LR
   C --> R[render.js<br/>draw]
   C --> T[topdown.js<br/>tdUpdate, drawTD]
   R --> T
+  R --> K[cab.js<br/>drawCab, cabHit]
+  K --> U
   T --> U
   C --> D[demo.js<br/>demoStep, demoHud]
   R --> U[ui.js<br/>UI, frame]
@@ -116,6 +119,7 @@ Do menu startowego można wrócić w każdej chwili przyciskiem **⚙ Menu głó
 | F3 | Blokada / odblokowanie kasowników podczas kontroli biletów (bezbarwny przycisk) |
 | F4 | Wezwanie alarmowe CA (centrala alarmowa) – magenta |
 | M | Wyciszenie dźwięku (także przycisk 🔊/🔇 obok ⛶) |
+| L | Widok z kabiny / widok z boku (także przycisk 🎥 obok 🔊 i „Widok” w menu startowym) |
 | Esc | Pauza / wznowienie |
 | Mysz / dotyk | Prawa połowa ekranu to gaz, lewa to hamulec (przesunięcie palca na drugą połowę zmienia pedał). Pasek akcji pod panelem kierowcy ma przyciski wszystkich czynności. |
 
@@ -306,6 +310,15 @@ Ikony nad kabiną rysują `drawAnnGroup`/`drawCallIcon` w `render.js`. Rysuje je
 - Polecenia klawiszy trafiają do `#tasks`, a stan (kto dzwoni, treść komunikatu) do ramek pod sygnalizatorem (`evHints` wywoływane z `hints()`). Podsumowanie kursu pokazuje „Zadania dyspozytora: wykonane/wszystkie”.
 - Stan: `G.ann`, `G.annT`, `G.call`, `G.callSeq` (kolejne fazy rozmowy), `G.evTask`, `G.evT` (przerwa do kolejnego zadania), `G.evFx` (animowane sceny); zerowane w `resetRun`. `updateEvents(dt)` działa w `update()` tylko podczas jazdy (pauza wstrzymuje zadania).
 
+### 4.7 Widok z kabiny (`cab.js`)
+
+Opcjonalny widok pierwszoosobowy włączany klawiszem **L**, przyciskiem **🎥** (prawy dolny róg) lub w menu startowym („Widok”: z boku / z kabiny); wybór jest zapamiętywany w `localStorage['mpkwro_cab']`. Fizyka, punktacja i autopilot działają bez zmian – zmienia się tylko rysowanie (`draw()` wywołuje `drawCab()`; sceny z lotu ptaka nadal pokazują się z góry).
+
+- **Szyba:** rzut perspektywiczny świata 1-D (`cP`: odległość wzdłuż X, położenie w poprzek z osi Y widoku z boku `(y − 178) · 0,14` m, wysokość). Widać tory/pasy, przystanki z wiatą, znakiem i pasażerami, przejścia, sygnalizatory, ruch poprzeczny, auta, tramwaje i autobusy z naprzeciwka, roboty, zwrotnice, zdarzenia, zabudowę, drzewa, trakcję lub latarnie; noc (reflektory, okna), mgła, deszcz/śnieg na szybie i wycieraczka.
+- **Lusterka:** lewe i prawe – ta sama scena widziana do tyłu, z burtą pojazdu; w prawym widać drzwi (otwarte/zamknięte), rampę i kierunkowskaz.
+- **Pulpit:** 16 klikalnych przycisków (kierunkowskazy, drzwi, rampa, zwrotnica/przyklęk, piasek/pasy, dzwonek/klakson, ogłoszenia, potwierdzenie V, RTT, PRTT, kasowniki, alarm CA, widok, pauza, dźwięk) z diodami stanu i podpowiedzią klawisza, pasek informacji (linia, godzina, pasażerowie), prędkościomierz 0–80 km/h z czerwonym polem powyżej 50, kierunkowskazy, nastawnik jazdy/hamowania i kontrolki (drzwi, rampa, piasek/przyklęk, hamulec awaryjny, kasowniki, światła). Dotknięcie pulpitu nie działa jako pedał – gaz/hamulec dotykiem działa na szybie. W pokazie jazdy aktywne są tylko widok, pauza i dźwięk, a przycisk naciskany przez autopilota się podświetla.
+- W widoku z kabiny chowane są minimapa, pasek akcji i powiększony sygnalizator (`body.cab`).
+
 ---
 
 ## 5. Architektura kodu
@@ -435,6 +448,7 @@ Link z wroclaw.pl/open-data zwraca błąd 403, dlatego używany jest bezpośredn
 | `mpkwro_player` | Nazwa kierowcy wpisana na ekranie startowym. |
 | `mpkwro_kid` | Tryb gry: `1` = dla dzieci, `0` = standardowy. |
 | `ibisEnv` | Ustawiona godzina, pora roku i pogoda (`live`, `auto` lub stały rodzaj; `wv` – wersja ustawień, stare „auto” jest jednorazowo zamieniane na `live`). |
+| `mpkwro_cab` | Widok z kabiny: `1` = włączony, `0` = widok z boku. |
 | `ibisPanel` | Wybrany motyw panelu kierowcy (`classic`, `trap`, `piks`, `night`, `day`). |
 
 ---

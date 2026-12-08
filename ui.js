@@ -512,7 +512,7 @@ const KEYMAP = { ArrowRight: 'up', KeyW: 'up', ArrowLeft: 'down', KeyS: 'down', 
 addEventListener('keydown', e => {
   AU.init();
   if (/^F[1-4]$/.test(e.code)) e.preventDefault();
-  if (G.demo && G.running && !G.ended && document.getElementById('start').classList.contains('hide') && !['Escape', 'KeyM', 'KeyG'].includes(e.code)) { if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); return; }
+  if (G.demo && G.running && !G.ended && document.getElementById('start').classList.contains('hide') && !['Escape', 'KeyM', 'KeyG', 'KeyL'].includes(e.code)) { if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); return; }
   if (UI.state === 'login' || UI.state === 'linekurs' || UI.state === 'route' || UI.state === 'ann') {
     if (/^Digit|^Numpad\d/.test(e.code)) { UI.key(e.key); e.preventDefault(); return; }
     if (e.key === 'Backspace') { UI.key('←'); e.preventDefault(); return; }
@@ -522,6 +522,7 @@ addEventListener('keydown', e => {
   if (KEYMAP[e.code]) { G.keys[KEYMAP[e.code]] = true; e.preventDefault(); }
   if (e.repeat) return;
   if (e.code === 'KeyG') { toggleFS(); return; }
+  if (e.code === 'KeyL') { cabToggle(); return; }
   if (!document.getElementById('start').classList.contains('hide')) { const c = { Digit1: 'tram', Digit2: 'bus', Digit3: 'tr-tram', Digit4: 'tr-bus', Digit5: 'demo-tram', Digit6: 'demo-bus' }[e.code]; if (c) { const b = document.querySelector(`#start [data-m="${c}"]`); if (b) b.click(); } return; }
   switch (e.code) {
     case 'KeyE': ACT.doors(); break; case 'KeyD': case 'KeyB': ACT.bell(); break; case 'KeyR': ACT.ramp(); break;
@@ -539,7 +540,7 @@ addEventListener('keyup', e => { if (KEYMAP[e.code]) G.keys[KEYMAP[e.code]] = fa
 // pedały dotykowe: prawa połowa ekranu – gaz, lewa – hamulec; śledzimy jeden palec (pointerId), więc dotknięcie panelu drugim palcem nie puszcza gazu
 let pedalId = null;
 const pedalSide = e => e.clientX > innerWidth / 2 ? 1 : -1;
-cv.addEventListener('pointerdown', e => { AU.init(); pedalId = e.pointerId; G.mouse = pedalSide(e); });
+cv.addEventListener('pointerdown', e => { AU.init(); if (cabHit(e)) { e.preventDefault(); return; } pedalId = e.pointerId; G.mouse = pedalSide(e); });
 cv.addEventListener('pointermove', e => { if (e.pointerId === pedalId) G.mouse = pedalSide(e); });
 const pedalUp = e => { if (pedalId === null || e.pointerId === pedalId) { pedalId = null; G.mouse = 0; } };
 addEventListener('pointerup', pedalUp); addEventListener('pointercancel', pedalUp);
@@ -632,6 +633,9 @@ function toggleFS() {
   if (b) b.onclick = e => { e.stopPropagation(); toggleFS(); b.blur(); };
   if (b2) b2.onclick = e => { e.stopPropagation(); toggleFS(); b2.blur(); };
   const m = document.getElementById('mutebtn'); if (m) m.onclick = e => { e.stopPropagation(); AU.init(); UI.act('mute'); m.blur(); };
+  const cb = document.getElementById('cabbtn'); if (cb) cb.onclick = e => { e.stopPropagation(); cabToggle(); cb.blur(); };
+  const vs = document.getElementById('envView'); if (vs) vs.onchange = () => cabSet(vs.value === 'cab');
+  cabSet(CAB.on);
   document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
 })();
 resetWeather();

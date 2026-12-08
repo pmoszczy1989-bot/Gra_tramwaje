@@ -1165,6 +1165,12 @@ function draw() {
   if (G.td && G.td.a >= 1) { drawTD(G.td); if (G.paused) { R(0, 0, W, H, 'rgba(0,0,0,0.4)'); ptext('PAUZA', W / 2, H / 2 - 10, '#fff', 16, 'center'); } return; }
   const shake = G.shake > 0 ? (Math.random() - 0.5) * 4 * G.shake : 0;
   camX = (v ? v.x : 0) - Math.min(W * 0.5, Math.max(W * 0.3, V.len * PX + 6)) / PX + shake;
+  if (CAB.on && v && G.world) {
+    drawCab();
+    if (G.td && G.td.a > 0) { const main = ctx, c = tdCanvas(); ctx = c.getContext('2d'); try { drawTD(G.td); } finally { ctx = main; } ctx.globalAlpha = G.td.a; ctx.drawImage(c, 0, 0); ctx.globalAlpha = 1; }
+    if (G.paused) { R(0, 0, W, H, 'rgba(0,0,0,0.4)'); ptext('PAUZA', W / 2, H / 2 - 10, '#fff', 16, 'center'); }
+    return;
+  }
   drawSky();
   drawBuildings();
   drawStreet();

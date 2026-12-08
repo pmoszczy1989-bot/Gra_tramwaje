@@ -136,8 +136,9 @@ html,body{margin:0;height:100%;background:#0b0f14;overflow:hidden;font-family:Se
 #sigzoom .zl small{display:block;font:600 11px Segoe UI;color:#cfd8e2;margin-top:2px}
 #sigzoom .zarr{font:900 40px Segoe UI;color:#ffcf3a;width:44px;text-align:center}
 #sigzoom{gap:4px}#sigzoom .zb.zi{padding:3px 8px 4px;border-radius:8px;min-width:170px;border-left-width:5px}#sigzoom .zi .zl{font-size:14px;max-width:none}#sigzoom .zi .zl small{font-size:10.5px}#sigzoom .zi:not(.R):not(.Y):not(.G) .zl{color:#e6edf3}
-#fsbtn,#mutebtn,#panelbtn{position:fixed;right:calc(var(--mmw) + 16px);bottom:38px;z-index:21;width:34px;height:34px;border-radius:7px;border:2px solid #3a4048;background:#0d1117dd;color:#e6edf3;font:700 19px Segoe UI;cursor:pointer;padding:0;line-height:28px}#fsbtn:hover,#mutebtn:hover,#panelbtn:hover{border-color:#ffb000;color:#ffb000}#mutebtn{right:calc(var(--mmw) + 56px);font-size:17px}#panelbtn{right:calc(var(--mmw) + 96px);font-size:17px;display:none}
-body.pt-piks #fsbtn,body.pt-piks #mutebtn,body.pt-piks #panelbtn{bottom:44px;border-radius:4px}
+#fsbtn,#mutebtn,#panelbtn,#cabbtn{position:fixed;right:calc(var(--mmw) + 16px);bottom:38px;z-index:21;width:34px;height:34px;border-radius:7px;border:2px solid #3a4048;background:#0d1117dd;color:#e6edf3;font:700 19px Segoe UI;cursor:pointer;padding:0;line-height:28px}#fsbtn:hover,#mutebtn:hover,#panelbtn:hover,#cabbtn:hover{border-color:#ffb000;color:#ffb000}#mutebtn{right:calc(var(--mmw) + 56px);font-size:17px}#panelbtn{right:calc(var(--mmw) + 96px);font-size:17px;display:none}#cabbtn{right:calc(var(--mmw) + 96px);font-size:17px}#cabbtn.on{border-color:#ffb000;background:#3a2a08dd}
+body.cab{--mmw:0px !important}body.cab #minimap,body.cab .abar,body.cab #sigzoom{display:none !important}
+body.pt-piks #fsbtn,body.pt-piks #mutebtn,body.pt-piks #panelbtn,body.pt-piks #cabbtn{bottom:44px;border-radius:4px}
 #demo{position:fixed;left:50%;top:44px;transform:translateX(-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:Segoe UI,Arial;color:#fff;pointer-events:none}
 #demo.hide,#demo .hide{display:none!important}#demo.kid .dh{background:#2ea44f}#demo .dbig small{font-size:15px;opacity:.85;margin-left:6px}
 body.demo #tasks{display:none}
@@ -347,8 +348,8 @@ body.touch #panelbtn{display:block}
 body.nopanel #panel{display:none}
 body.touch .ab kbd,body.touch .fb kbd{display:none}
 body.touch .ab{font-size:12px;min-width:58px;padding:8px 8px 6px}
-body.touch #fsbtn,body.touch #mutebtn,body.touch #panelbtn{width:40px;height:40px;line-height:34px}
-body.touch #mutebtn{right:calc(var(--mmw) + 62px)}body.touch #panelbtn{right:calc(var(--mmw) + 108px)}
+body.touch #fsbtn,body.touch #mutebtn,body.touch #panelbtn,body.touch #cabbtn{width:40px;height:40px;line-height:34px}
+body.touch #mutebtn{right:calc(var(--mmw) + 62px)}body.touch #panelbtn{right:calc(var(--mmw) + 108px)}body.touch #cabbtn{right:calc(var(--mmw) + 154px)}
 body.dev-phone{--mmw:min(15vw,26dvh)}
 body.dev-phone .led{height:26px;font-size:14px;line-height:26px;gap:10px;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left))}
 body.dev-phone #ledbot{height:24px;font-size:13px;line-height:24px}
@@ -356,7 +357,7 @@ body.dev-phone #panel{top:31px;right:calc(clamp(46px,4.2vw,62px) + 12px + env(sa
 body.dev-phone #tasks{top:31px;left:max(6px,env(safe-area-inset-left));max-width:34vw;font-size:12px}
 body.dev-phone #tasks div{padding:2px 6px}
 body.dev-phone #minimap{right:max(6px,env(safe-area-inset-right));bottom:30px}
-body.dev-phone #fsbtn,body.dev-phone #mutebtn,body.dev-phone #panelbtn{bottom:30px}
+body.dev-phone #fsbtn,body.dev-phone #mutebtn,body.dev-phone #panelbtn,body.dev-phone #cabbtn{bottom:30px}
 body.dev-phone #toast{bottom:34px;font-size:13px;max-width:90vw;white-space:normal;text-align:center}
 body.dev-phone #sigzoom{left:max(6px,env(safe-area-inset-left));bottom:30px;transform:scale(.8);transform-origin:0 100%}
 body.dev-phone #demo{top:32px}body.dev-phone #demo .dmsg{font-size:13px;max-width:70vw}
@@ -385,6 +386,7 @@ body.dev-tablet #start button{min-height:110px}
 <button id="mutebtn" type="button" title="Wycisz dźwięk (M)">🔊</button>
 <button id="fsbtn" type="button" title="Pełny ekran (G)">⛶</button>
 <button id="panelbtn" type="button" title="Pokaż / ukryj panel kierowcy">📟</button>
+<button id="cabbtn" type="button" title="Widok z kabiny (L)">🎥</button>
 <div id="demo" class="hide"></div>
 <svg width="0" height="0" style="position:absolute"><filter id="glw" filterUnits="userSpaceOnUse" x="-50" y="-50" width="200" height="220"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
 <div id="start"><div class="wrap">
@@ -417,6 +419,7 @@ body.dev-tablet #start button{min-height:110px}
     <label>Pora roku<select id="envSeason"><option value="auto">Aktualna (z kalendarza)</option><option value="spring">🌸 Wiosna</option><option value="summer">☀ Lato</option><option value="autumn">🍂 Jesień</option><option value="winter">❄ Zima</option></select></label>
     <label>Pogoda<select id="envWx"><option value="live">🛰 Rzeczywista (Wrocław, na żywo)</option><option value="auto">🔄 Zmienna (losowa)</option><option value="clear">☀ Słonecznie</option><option value="cloudy">☁ Pochmurno</option><option value="rain">🌧 Deszcz</option><option value="storm">⛈ Burza</option><option value="snow">🌨 Śnieg</option><option value="fog">🌫 Mgła</option></select></label>
     <label>Panel kierowcy<select id="envPanel"><option value="classic">▣ Klasyczny</option><option value="trap">▦ Terminal</option><option value="piks">▤ Pikselarnia (retro LED)</option><option value="night">◐ Nocny (czerwony)</option><option value="day">☀ Dzienny (jasny)</option></select></label>
+    <label>Widok<select id="envView"><option value="side">🚋 Z boku</option><option value="cab">🎥 Z kabiny (L)</option></select></label>
     <span id="envInfo"></span>
   </div>
   <details>
@@ -432,12 +435,13 @@ body.dev-tablet #start button{min-height:110px}
 </div>
 <div id="rotate"><div class="ri">📱</div>Obróć telefon poziomo,<br>żeby wygodnie prowadzić pojazd<button type="button" id="rotok">Graj w pionie</button></div>
 <div id="board" class="hide"><div class="bwin"><div class="bhead"><b>🏆 Tabela wyników</b><span><button type="button" class="now" id="boardExp" title="Zapisz tabelę do pliku .json">💾 Eksportuj</button><button type="button" class="now" id="boardImp" title="Wczytaj tabelę z pliku .json (połączy z obecną)">📂 Importuj</button><input type="file" id="boardFile" accept=".json,application/json" hidden><button type="button" class="now" id="boardClr">🗑 Wyczyść</button><button type="button" class="now" data-x="close">✕ Zamknij</button></span></div><div id="boardBody"></div></div></div>
-<script src="lines.js?v=45"></script>
-<script src="core.js?v=45"></script>
-<script src="events.js?v=45"></script>
-<script src="render.js?v=45"></script>
-<script src="topdown.js?v=45"></script>
-<script src="demo.js?v=45"></script>
-<script src="ui.js?v=45"></script>
+<script src="lines.js?v=46"></script>
+<script src="core.js?v=46"></script>
+<script src="events.js?v=46"></script>
+<script src="render.js?v=46"></script>
+<script src="topdown.js?v=46"></script>
+<script src="cab.js?v=46"></script>
+<script src="demo.js?v=46"></script>
+<script src="ui.js?v=46"></script>
 </body>
 </html>

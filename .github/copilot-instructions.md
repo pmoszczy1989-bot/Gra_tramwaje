@@ -20,13 +20,14 @@ Pixel-art browser game: drive an MPK Wrocław tram or bus using real GTFS data a
 
 Plain scripts sharing one global scope, loaded by `index.html` in this fixed order:
 
-`lines.js → core.js → events.js → render.js → topdown.js → demo.js → ui.js`
+`lines.js → core.js → events.js → render.js → topdown.js → cab.js → demo.js → ui.js`
 
 - `lines.js` – generated GTFS data (`window.LINES`); do not hand-edit, regenerate with the Python scripts.
 - `core.js` – game state `G` (`G.world`, `G.veh`, …), `VEH`/`MODELS`, `ENV`/`WX`/`LIVE`, `ACT`, physics/scoring/traffic in `update(dt)`, world generation `buildWorld` / `buildTraining`.
 - `events.js` – announcements, dispatcher (CC) messages, RTT/PRTT/CA calls, event scenes.
 - `render.js` – canvas drawing (`draw()`, sprites, `ptext` pixel font, `shade`/`tint`).
 - `topdown.js` – bird's-eye scenes (loop, turns, depot); reuses `shade`/`tint` from `render.js` – never redeclare them.
+- `cab.js` – optional driver's-cab view (key L / 🎥, `localStorage['mpkwro_cab']`): perspective windscreen, side mirrors, clickable dashboard (`drawCab`, `cabHit`); called from `draw()`, reuses render.js helpers.
 - `demo.js` – autopilot (`demoStep`) used by the demo mode and as the regression test.
 - `ui.js` – IBIS panel (`UI.setPanel/render/act`), HUD, audio, input, and the `requestAnimationFrame` loop `frame(t)`; must stay last.
 
